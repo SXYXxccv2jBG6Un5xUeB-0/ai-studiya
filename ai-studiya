@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Studiya</title>
+  <style>
+    :root {
+      --bg: #0b0f1d;
+      --card: #141b2e;
+      --card-2: #1b243d;
+      --border: #283456;
+      --text: #ffffff;
+      --muted: #9aa7c7;
+      --accent: #5b6cff;
+      --accent-2: #7c4dff;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      padding-bottom: 70px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .balance-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .balance-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #06210f;
+    }
+
+    .btn-ghost {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .badge {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .thumb-wrap {
+      position: relative;
+      height: 132px;
+      background: var(--card-2);
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(11, 15, 29, 0.82);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .card-body {
+      padding: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .price {
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5ff;
+    }
+
+    .orders-box {
+      margin-top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .order-item {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .order-item:first-of-type {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .samples-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sample-chip {
+      background: var(--card-2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .sample-chip.selected {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+    }
+
+    .sample-chip img {
+      width: 100%;
+      height: 62px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sample-chip span {
+      display: block;
+      padding: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .preview-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .preview-box img,
+    .preview-box video {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+
+    input[type="file"],
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .pay-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">AI Video Studiya</div>
+    <div class="balance-box">
+      <div class="balance-pill" id="balanceDisplay">10 kr</div>
+      <button class="btn" onclick="openPayModal()">+ Kredit</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="video" onclick="switchTab('video')">Video</button>
+    <button class="tab-btn" data-tab="image" onclick="switchTab('image')">Rasm</button>
+    <button class="tab-btn" data-tab="custom" onclick="switchTab('custom')">Erkin so‘rov</button>
+  </div>
+
+  <div class="section-head">
+    <div class="section-title" id="sectionTitle">Trenddagi Video Shablonlar</div>
+    <div class="badge">TREND • 12 NAMUNA</div>
+  </div>
+
+  <div class="grid" id="templatesGrid"></div>
+
+  <div class="orders-box">
+    <div class="section-title" style="font-size:16px;">Yuborilgan so‘rovlar</div>
+    <div id="ordersList">
+      <div class="order-item">Hozircha buyurtmalar yo‘q. Trend namunasini tanlab, rasmingizni yuklang.</div>
+    </div>
+  </div>
+
+  <!-- Shablon va Trend Namuna Tanlash Modali -->
+  <div class="modal-backdrop" id="templateModal">
+    <div class="modal">
+      <div class="modal-title" id="tplTitle">Shablon</div>
+      <div class="modal-sub" id="tplMeta">Narxi: 10 kredit • Balans: 10 kredit</div>
+
+      <div class="field-label" style="margin-top:0;">1. Trenddagi namunalardan birini tanlang (12 ta):</div>
+      <div class="samples-list" id="samplesList"></div>
+
+      <div class="preview-box">
+        <div style="font-size:12px; color:#cbd5ff; margin-bottom:6px;" id="selectedSampleLabel">
+          Tanlangan namuna: —
+        </div>
+        <img id="samplePreviewImg" src="" alt="Namuna" />
+        <img id="userImgPreview" style="display:none; margin-top:8px;" alt="Foydalanuvchi rasmi" />
+        <video id="userVidPreview" style="display:none; margin-top:8px;" controls muted></video>
+      </div>
+
+      <label class="field-label" for="userMediaInput">2. O‘z rasm yoki videongizni yuklang:</label>
+      <input type="file" id="userMediaInput" accept="image/*,video/*" onchange="handleMediaUpload(event)" />
+
+      <label class="field-label" for="promptInput">3. Qo‘shimcha izoh / so‘rov:</label>
+      <textarea id="promptInput" placeholder="Masalan: chiroyli yorug‘lik, 9:16 vertikal, tabrik matni..."></textarea>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeTemplateModal()">Yopish</button>
+        <button class="btn btn-green" onclick="confirmOrder()">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kredit To‘ldirish Modali -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal">
+      <div class="modal-title">Kredit balansini to‘ldirish</div>
+      <div class="modal-sub">Paket: 30 000 so‘m = 10 kredit</div>
+
+      <div class="pay-card">
+        <div><strong>Karta:</strong> 5440 8103 0488 8174</div>
+        <div><strong>Egasi:</strong> E Sevara</div>
+        <div><strong>Tarif:</strong> 30 000 so‘m = 10 kredit</div>
+      </div>
+
+      <label class="field-label" for="receiptInput">To‘lov cheki / izoh (ixtiyoriy):</label>
+      <input type="text" id="receiptInput" placeholder="Masalan: Click / Payme orqali 30 000 so‘m o‘tkazdim" />
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closePayModal()">Yopish</button>
+        <button class="btn btn-green" onclick="addCredits()">+10 kredit qo‘shish</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TREND_SAMPLES = [
+      { id: 1, title: "Tug‘ilgan kun Reels", tag: "TREND 1", img: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=500&q=80" },
+      { id: 2, title: "Samarqand / Sharqona", tag: "TREND 2", img: "https://images.unsplash.com/photo-1565008576549-57569a49371d?w=500&q=80" },
+      { id: 3, title: "Lyuks Avto Kadr", tag: "TREND 3", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=500&q=80" },
+      { id: 4, title: "Tog‘ & Quyosh Chiqishi", tag: "TREND 4", img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=500&q=80" },
+      { id: 5, title: "Neon Konsert Kayfiyat", tag: "TREND 5", img: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=500&q=80" },
+      { id: 6, title: "Dengiz Sohili Sokinlik", tag: "TREND 6", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500&q=80" },
+      { id: 7, title: "Kechki Shahar Chiroqlari", tag: "TREND 7", img: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=500&q=80" },
+      { id: 8, title: "Moda & Portret Effekt", tag: "TREND 8", img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500&q=80" },
+      { id: 9, title: "Qahva & Tonggi Estetika", tag: "TREND 9", img: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500&q=80" },
+      { id: 10, title: "Yangi Yil / Bayram", tag: "TREND 10", img: "https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=500&q=80" },
+      { id: 11, title: "Sport & Energiya", tag: "TREND 11", img: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=500&q=80" },
+      { id: 12, title: "Romantik Kadr", tag: "TREND 12", img: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=500&q=80" }
+    ];
+
+    const TEMPLATES = {
+      video: [
+        { id: "v1", title: "Reels Trend", desc: "Dinamik kamera harakati va zamonaviy effekt.", cost: 10, badge: "TREND VIDEO", img: TREND_SAMPLES[0].img },
+        { id: "v2", title: "Bayram & Tabrik", desc: "Yorqin chiroqlar va bayramona muhit.", cost: 10, badge: "TREND VIDEO", img: TREND_SAMPLES[9].img },
+        { id: "v3", title: "Avto & Hayot", desc: "Kechki shahar va lyuks uslubdagi kadr.", cost: 10, badge: "TREND VIDEO", img: TREND_SAMPLES[2].img },
+        { id: "v4", title: "Tabiat & Kayfiyat", desc: "Sokin manzara va yumshoq o‘tishlar.", cost: 10, badge: "VIDEO", img: TREND_SAMPLES[3].img }
+      ],
+      image: [
+        { id: "i1", title: "Studiyaviy Portret", desc: "Yuzni saqlagan holda yorug‘lik va fon.", cost: 5, badge: "TREND RASM", img: TREND_SAMPLES[7].img },
+        { id: "i2", title: "Tug‘ilgan Kun Kartochka", desc: "Instagram Stories uchun tayyor tabrik rasm.", cost: 5, badge: "TREND RASM", img: TREND_SAMPLES[0].img },
+        { id: "i3", title: "Estetik Kadr", desc: "Kundalik hayot va sayohat uslubidagi rasm.", cost: 5, badge: "RASM", img: TREND_SAMPLES[8].img },
+        { id: "i4", title: "Bayram Poster", desc: "Yorqin ranglar va maxsus bezak bilan.", cost: 5, badge: "RASM", img: TREND_SAMPLES[4].img }
+      ],
+      custom: [
+        { id: "c1", title: "Erkin Video Ssenariy", desc: "O‘z g‘oyangiz bo‘yicha video yaratish.", cost: 10, badge: "ERKIN", img: TREND_SAMPLES[6].img },
+        { id: "c2", title: "Erkin Rasm G‘oya", desc: "Istalgan uslub va sahna bo‘yicha rasm.", cost: 5, badge: "ERKIN", img: TREND_SAMPLES[5].img }
+      ]
+    };
+
+    let currentTab = "video";
+    let balance = 10;
+    let activeTemplate = null;
+    let selectedSample = null;
+    let uploadedFileName = "";
+    let orders = [];
+
+    function renderBalance() {
+      document.getElementById("balanceDisplay").textContent = `${balance} kr`;
+      if (activeTemplate) {
+        document.getElementById("tplMeta").textContent =
+          `Narxi: ${activeTemplate.cost} kredit • Balans: ${balance} kredit`;
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+
+      const titles = {
+        video: "Trenddagi Video Shablonlar",
+        image: "Trenddagi Rasm Shablonlar",
+        custom: "Erkin So‘rov Shablonlari"
+      };
+      document.getElementById("sectionTitle").textContent = titles[tab];
+      renderTemplates();
+    }
+
+    function renderTemplates() {
+      const grid = document.getElementById("templatesGrid");
+      const list = TEMPLATES[currentTab] || [];
+      grid.innerHTML = list.map((tpl) => `
+        <div class="card">
+          <div class="thumb-wrap">
+            <img src="${tpl.img}" alt="${tpl.title}" />
+            <div class="tag">${tpl.badge}</div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${tpl.title}</div>
+            <div class="card-desc">${tpl.desc}</div>
+            <div class="card-foot">
+              <span class="price">${tpl.cost} kr</span>
+              <button class="btn" onclick="openTemplateModal('${tpl.id}')">Tanlash</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openTemplateModal(tplId) {
+      const all = [...TEMPLATES.video, ...TEMPLATES.image, ...TEMPLATES.custom];
+      activeTemplate = all.find((t) => t.id === tplId);
+      if (!activeTemplate) return;
+
+      selectedSample = TREND_SAMPLES[0];
+      uploadedFileName = "";
+      document.getElementById("userMediaInput").value = "";
+      document.getElementById("promptInput").value = "";
+      document.getElementById("userImgPreview").style.display = "none";
+      document.getElementById("userVidPreview").style.display = "none";
+
+      document.getElementById("tplTitle").textContent = activeTemplate.title;
+      renderBalance();
+      renderSamples();
+      updateSelectedSampleUI();
+      document.getElementById("templateModal").classList.add("open");
+    }
+
+    function renderSamples() {
+      const container = document.getElementById("samplesList");
+      container.innerHTML = TREND_SAMPLES.map((s) => `
+        <div class="sample-chip ${selectedSample && selectedSample.id === s.id ? "selected" : ""}"
+             onclick="selectSample(${s.id})">
+          <img src="${s.img}" alt="${s.title}" />
+          <span>${s.title}</span>
+        </div>
+      `).join("");
+    }
+
+    function selectSample(id) {
+      selectedSample = TREND_SAMPLES.find((s) => s.id === id) || TREND_SAMPLES[0];
+      renderSamples();
+      updateSelectedSampleUI();
+    }
+
+    function updateSelectedSampleUI() {
+      if (!selectedSample) return;
+      document.getElementById("selectedSampleLabel").textContent =
+        `Tanlangan namuna: ${selectedSample.title} (${selectedSample.tag})`;
+      document.getElementById("samplePreviewImg").src = selectedSample.img;
+    }
+
+    function handleMediaUpload(event) {
+      const file = event.target.files[0];
+      const imgEl = document.getElementById("userImgPreview");
+      const vidEl = document.getElementById("userVidPreview");
+
+      imgEl.style.display = "none";
+      vidEl.style.display = "none";
+      uploadedFileName = "";
+
+      if (!file) return;
+      uploadedFileName = file.name;
+      const url = URL.createObjectURL(file);
+
+      if (file.type.startsWith("video/")) {
+        vidEl.src = url;
+        vidEl.style.display = "block";
+      } else {
+        imgEl.src = url;
+        imgEl.style.display = "block";
+      }
+    }
+
+    function closeTemplateModal() {
+      document.getElementById("templateModal").classList.remove("open");
+    }
+
+    function confirmOrder() {
+      if (!activeTemplate) return;
+      if (balance < activeTemplate.cost) {
+        alert("Kredit yetarli emas! Avval '+ Kredit' tugmasi orqali balansni to‘ldiring.");
+        return;
+      }
+
+      balance -= activeTemplate.cost;
+      renderBalance();
+
+      const note = document.getElementById("promptInput").value.trim();
+      orders.unshift({
+        template: activeTemplate.title,
+        sample: selectedSample ? selectedSample.title : "Namuna",
+        file: uploadedFileName || "Rasm tanlanmagan",
+        note: note || "Izoh yozilmagan",
+        cost: activeTemplate.cost
+      });
+
+      renderOrders();
+      closeTemplateModal();
+      alert(`Buyurtma qabul qilindi! "${selectedSample.title}" namunasi bo‘yicha ${activeTemplate.cost} kredit yechildi.`);
+    }
+
+    function renderOrders() {
+      const box = document.getElementById("ordersList");
+      if (!orders.length) {
+        box.innerHTML = `<div class="order-item">Hozircha buyurtmalar yo‘q.</div>`;
+        return;
+      }
+      box.innerHTML = orders.map((o) => `
+        <div class="order-item">
+          <div><strong>${o.template}</strong> — Namuna: <strong>${o.sample}</strong> (-${o.cost} kr)</div>
+          <div>Fayl: ${o.file} • Izoh: ${o.note}</div>
+        </div>
+      `).join("");
+    }
+
+    function openPayModal() {
+      document.getElementById("payModal").classList.add("open");
+    }
+
+    function closePayModal() {
+      document.getElementById("payModal").classList.remove("open");
+    }
+
+    function addCredits() {
+      balance += 10;
+      renderBalance();
+      document.getElementById("receiptInput").value = "";
+      closePayModal();
+      alert("Balansga +10 kredit qo‘shildi!");
+    }
+
+    renderTemplates();
+    renderBalance();
+  </script>
+</body>
+</html>
