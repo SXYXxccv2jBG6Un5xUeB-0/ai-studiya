@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Studiya</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b0f1d;
+      color: #ffffff;
+      padding: 14px;
+      padding-bottom: 56px;
+    }
+    .header-card {
+      background: #141c36;
+      border: 1px solid #23305c;
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .title { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+    .sub { font-size: 13px; color: #9fb0d9; }
+    .right-header { display: flex; align-items: center; gap: 8px; }
+    .balance-box {
+      background: #102a36;
+      border: 1px solid #1e5466;
+      border-radius: 14px;
+      padding: 8px 12px;
+      text-align: right;
+    }
+    .balance-label { font-size: 10px; letter-spacing: 0.7px; color: #7ac6db; }
+    .balance-val { font-size: 15px; font-weight: 700; color: #4ce0b3; }
+    .btn-topup {
+      background: #4ce0b3;
+      color: #07131a;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tabs {
+      background: #12182d;
+      border: 1px solid #202b4f;
+      border-radius: 16px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      color: #a9b6d6;
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab.active { background: #5b6cff; color: #ffffff; }
+    .section-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .section-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .badge-trend {
+      background: rgba(255, 193, 7, 0.15);
+      color: #ffd54f;
+      border: 1px solid rgba(255, 193, 7, 0.35);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: #131b33;
+      border: 1px solid #223059;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .media-thumb {
+      position: relative;
+      width: 100%;
+      height: 124px;
+      background: #0b1020;
+      overflow: hidden;
+    }
+    .media-thumb img, .media-thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .media-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(11, 15, 29, 0.82);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      z-index: 2;
+    }
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+    }
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .card-desc { font-size: 12px; color: #96a5c9; line-height: 1.35; margin-bottom: 10px; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .cost { font-size: 12px; color: #b7c4e3; font-weight: 700; }
+    .btn-select {
+      background: #5b6cff;
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .free-box {
+      background: #131b33;
+      border: 1px solid #223059;
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    textarea, input[type="file"], select {
+      width: 100%;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      border: 1px solid #2b3c6e;
+      background: #0c1224;
+      color: #fff;
+      padding: 10px;
+      font-size: 13px;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.85);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 430px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #151e3b;
+      border: 1px solid #2d3f75;
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .preview-box {
+      width: 100%;
+      height: 195px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0b1020;
+      border: 1px solid #273869;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-box img, .preview-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .card-visual {
+      background: linear-gradient(135deg, #243b8a 0%, #5b6cff 55%, #19857b 100%);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .card-num {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin: 10px 0;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-cancel {
+      background: #232f54;
+      color: #dce5ff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-confirm {
+      background: #4ce0b3;
+      color: #07131a;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-copy {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-msg {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #112933;
+      border: 1px solid #235c73;
+      color: #8ee8ff;
+      font-size: 13px;
+      display: none;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="header-card">
+    <div>
+      <div class="title">AI Video Studiya</div>
+      <div class="sub" id="greeting">Salom, E Sevara ✨</div>
+    </div>
+    <div class="right-header">
+      <div class="balance-box">
+        <div class="balance-label">BALANS</div>
+        <div class="balance-val"><span id="balance">10</span> kr</div>
+      </div>
+      <button class="btn-topup" onclick="openPayModal()">+ Kredit</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-video" onclick="switchTab('video')">Video</button>
+    <button class="tab" id="tab-image" onclick="switchTab('image')">Rasm</button>
+    <button class="tab" id="tab-free" onclick="switchTab('free')">Erkin so‘rov</button>
+  </div>
+
+  <div id="content-area"></div>
+  <div class="status-msg" id="statusBox"></div>
+
+  <!-- SHABLON / VIDEO / RASM KO'RINISH OYNASI -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div id="modalTitle" style="font-size:18px;font-weight:700;margin-bottom:4px;">Shablon</div>
+      <div id="modalSub" style="font-size:12px;color:#a5b4d9;margin-bottom:10px;">Narxi: 10 kredit</div>
+
+      <div class="preview-box" id="previewBox">
+        <img id="previewImg" src="" alt="Namuna" />
+        <video id="previewVideo" controls autoplay loop muted playsinline style="display:none;"></video>
+      </div>
+
+      <label style="font-size:12px;color:#cbd6f2;">O‘z rasm yoki videongizni yuklang (ekranda ko‘rinadi):</label>
+      <input type="file" id="modalFile" accept="image/*,video/*" onchange="handleFilePreview()" />
+
+      <label style="font-size:12px;color:#cbd6f2;">Qo‘shimcha izoh / so‘rov:</label>
+      <textarea id="modalPrompt" rows="2" placeholder="Masalan: chiroyli yorug‘lik, 9:16 vertikal..."></textarea>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Yopish</button>
+        <button class="btn-confirm" onclick="confirmTemplate()">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KARTA ORQALI TO'LOV OYNASI -->
+  <div class="modal-backdrop" id="payBackdrop">
+    <div class="modal">
+      <div style="font-size:18px;font-weight:700;margin-bottom:4px;">Kredit Tugadi — Karta Orqali To‘lov</div>
+      <div style="font-size:12px;color:#a5b4d9;margin-bottom:12px;">Kreditni davom ettirish uchun quyidagi kartaga o‘tkazma qiling</div>
+
+      <div class="card-visual">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;opacity:0.9;">KARTA RAQAMI</span>
+          <button class="btn-copy" onclick="copyCardNumber()">Nusxalash</button>
+        </div>
+        <div class="card-num" id="cardNumberDisplay">5440 8103 0488 8174</div>
+        <div style="font-size:12px;opacity:0.9;">Karta egasi: <span id="cardHolderDisplay">E Sevara</span></div>
+      </div>
+
+      <label style="font-size:12px;color:#cbd6f2;">Kredit paketini tanlang:</label>
+      <select id="packSelect">
+        <option value="10|30000" selected>10 kredit (1 video) — 30 000 so‘m</option>
+        <option value="5|15000">5 kredit (1 rasm) — 15 000 so‘m</option>
+        <option value="20|60000">20 kredit (2 video) — 60 000 so‘m</option>
+        <option value="30|90000">30 kredit (3 video) — 90 000 so‘m</option>
+      </select>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closePayModal()">Yopish</button>
+        <button class="btn-confirm" onclick="confirmCardPayment()">To‘lov qildim</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MY_CARD_NUMBER = "5440 8103 0488 8174";
+    const MY_CARD_HOLDER = "E Sevara";
+
+    document.getElementById("cardNumberDisplay").textContent = MY_CARD_NUMBER;
+    document.getElementById("cardHolderDisplay").textContent = MY_CARD_HOLDER;
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      if (user?.first_name) {
+        document.getElementById("greeting").textContent = `Salom, ${user.first_name} ✨`;
+      }
+    }
+
+    let balance = 10;
+    let currentTab = "video";
+    let selectedItem = null;
+
+    const templates = {
+      video: [
+        {
+          title: "Reels Trend",
+          desc: "Dinamik kamera harakati va zamonaviy effekt.",
+          cost: 10,
+          tag: "TREND VIDEO",
+          preview: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=800&q=80",
+          videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+        },
+        {
+          title: "Bayram & Tabrik",
+          desc: "Yorqin chiroqlar va bayramona muhit.",
+          cost: 10,
+          tag: "TREND VIDEO",
+          preview: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80",
+          videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+        },
+        {
+          title: "Avto & Hayot",
+          desc: "Kechki shahar va lyuks uslubdagi kadr.",
+          cost: 10,
+          tag: "TREND VIDEO",
+          preview: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
+          videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
+        },
+        {
+          title: "Tabiat & Kayfiyat",
+          desc: "Sokin manzara va yumshoq o‘tishlar.",
+          cost: 10,
+          tag: "VIDEO",
+          preview: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+          videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4"
+        }
+      ],
+      image: [
+        {
+          title: "Portret & Studiya",
+          desc: "Yorug‘lik va tiniq rasm uslubi.",
+          cost: 5,
+          tag: "RASM",
+          preview: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80"
+        },
+        {
+          title: "Qishki Ertak",
+          desc: "Qorli manzara va iliq chiroqlar.",
+          cost: 5,
+          tag: "RASM",
+          preview: "https://images.unsplash.com/photo-1483664852095-d6cc6870702d?auto=format&fit=crop&w=800&q=80"
+        },
+        {
+          title: "Moda & Obraz",
+          desc: "Zamonaviy kiyim va estetik fon.",
+          cost: 5,
+          tag: "TREND",
+          preview: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80"
+        },
+        {
+          title: "Tug‘ilgan Kun",
+          desc: "Bayramona tabrik kartochkasi.",
+          cost: 5,
+          tag: "RASM",
+          preview: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=800&q=80"
+        }
+      ]
+    };
+
+    function updateBalanceDisplay() {
+      document.getElementById("balance").textContent = balance;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab").forEach(el => el.classList.remove("active"));
+      document.getElementById(`tab-${tab}`).classList.add("active");
+      renderContent();
+    }
+
+    function renderContent() {
+      const area = document.getElementById("content-area");
+      if (currentTab === "free") {
+        area.innerHTML = `
+          <div class="section-row">
+            <h2 class="section-title">Erkin So‘rov</h2>
+            <span class="badge-trend">RASM / VIDEO</span>
+          </div>
+          <div class="free-box">
+            <div class="card-desc">Qanday rasm yoki video kerakligini yozing yoki o‘z rasmingizni yuklang (10 kredit).</div>
+            <textarea id="freePromptInput" rows="3" placeholder="Masalan: kechki shaharda yorug‘lik, 9:16 vertikal..."></textarea>
+            <button class="btn-confirm" style="width:100%;" onclick="openModal({ title: 'Erkin So‘rov', cost: 10, preview: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', presetPrompt: document.getElementById('freePromptInput').value })">
+              Ko‘rish va Davom etish (10 kredit)
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const list = templates[currentTab] || [];
+      const heading = currentTab === "video" ? "Trenddagi Video Shablonlar" : "Tayyor Rasm Shablonlar";
+      area.innerHTML = `
+        <div class="section-row">
+          <h2 class="section-title">${heading}</h2>
+          <span class="badge-trend">🔥 TREND</span>
+        </div>
+        <div class="grid">
+          ${list.map((item, idx) => `
+            <div class="card">
+              <div class="media-thumb">
+                ${
+                  item.videoUrl
+                    ? `<video src="${item.videoUrl}" poster="${item.preview}" autoplay loop muted playsinline></video>`
+                    : `<img src="${item.preview}" alt="${item.title}" />`
+                }
+                <span class="media-tag">${item.tag}</span>
+              </div>
+              <div class="card-body">
+                <div>
+                  <div class="card-title">${item.title}</div>
+                  <div class="card-desc">${item.desc}</div>
+                </div>
+                <div class="card-footer">
+                  <span class="cost">${item.cost} kr</span>
+                  <button class="btn-select" onclick="openModalByIndex(${idx})">Tanlash</button>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function openModalByIndex(idx) {
+      openModal(templates[currentTab][idx]);
+    }
+
+    function showMediaInPreview(src, isVideo) {
+      const imgEl = document.getElementById("previewImg");
+      const vidEl = document.getElementById("previewVideo");
+      if (isVideo && src) {
+        imgEl.style.display = "none";
+        vidEl.style.display = "block";
+        vidEl.src = src;
+        vidEl.play().catch(() => {});
+      } else {
+        vidEl.pause();
+        vidEl.style.display = "none";
+        imgEl.style.display = "block";
+        imgEl.src = src;
+      }
+    }
+
+    function openModal(item) {
+      selectedItem = item;
+      document.getElementById("modalTitle").textContent = item.title;
+      document.getElementById("modalSub").textContent = `Narxi: ${item.cost} kredit • Balans: ${balance} kredit`;
+      document.getElementById("modalPrompt").value = item.presetPrompt || "";
+      document.getElementById("modalFile").value = "";
+
+      if (item.videoUrl) {
+        showMediaInPreview(item.videoUrl, true);
+      } else {
+        showMediaInPreview(item.preview, false);
+      }
+      document.getElementById("modalBackdrop").classList.add("show");
+    }
+
+    function handleFilePreview() {
+      const file = document.getElementById("modalFile").files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const isVideo = file.type.startsWith("video/");
+      showMediaInPreview(url, isVideo);
+    }
+
+    function closeModal() {
+      document.getElementById("previewVideo").pause();
+      document.getElementById("modalBackdrop").classList.remove("show");
+    }
+
+    function confirmTemplate() {
+      if (!selectedItem) return;
+
+      if (balance < selectedItem.cost) {
+        closeModal();
+        openPayModal();
+        return;
+      }
+
+      balance -= selectedItem.cost;
+      updateBalanceDisplay();
+
+      const promptText = document.getElementById("modalPrompt").value.trim();
+      const fileName = document.getElementById("modalFile").files?.[0]?.name || "shablon namunasi";
+      const title = selectedItem.title;
+      const cost = selectedItem.cost;
+
+      closeModal();
+
+      const box = document.getElementById("statusBox");
+      box.style.display = "block";
+      box.innerHTML = `
+        <b>✅ Qabul qilindi:</b> ${title} (-${cost} kredit)<br/>
+        <b>Media:</b> ${fileName}<br/>
+        <b>Izoh:</b> ${promptText || "standart trend sozlamasi"}
+      `;
+    }
+
+    function openPayModal() {
+      document.getElementById("payBackdrop").classList.add("show");
+    }
+
+    function closePayModal() {
+      document.getElementById("payBackdrop").classList.remove("show");
+    }
+
+    function copyCardNumber() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(MY_CARD_NUMBER).catch(() => {});
+      }
+      alert("Karta raqami nusxalandi: " + MY_CARD_NUMBER);
+    }
+
+    function confirmCardPayment() {
+      const val = document.getElementById("packSelect").value.split("|");
+      const addedCredits = parseInt(val[0], 10);
+      const sumAmount = parseInt(val[1], 10).toLocaleString("uz-UZ");
+      balance += addedCredits;
+      updateBalanceDisplay();
+      closePayModal();
+
+      const box = document.getElementById("statusBox");
+      box.style.display = "block";
+      box.innerHTML = `<b>💳 To‘lov tasdiqlandi:</b> +${addedCredits} kredit qo‘shildi (${sumAmount} so‘m).`;
+    }
+
+    renderContent();
+  </script>
+</body>
+</html>
